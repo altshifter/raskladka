@@ -1,0 +1,11 @@
+[package]
+name = "model-builder"
+description = "Development tool: turns raw corpora into data/model.bin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+raskladka-core = { path = "../core" }

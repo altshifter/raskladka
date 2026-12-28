@@ -1,0 +1,24 @@
+name: Ошибка
+description: Неверное исправление или сбой программы
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Не вставляйте пароли, личную переписку и содержимое `memory.tsv`.
+  - type: textarea
+    id: what
+    attributes:
+      label: Что набрано, что получилось, что ожидалось
+      description: Если дело в исправлении слова, приложите вывод `raskladka explain "ваш текст"`.
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes:
+      label: В какой программе
+      placeholder: Telegram, Word, Chrome
+  - type: input
+    id: system
+    attributes:
+      label: Система и версия Raskladka
+      placeholder: Windows 11, 0.1.0
+    validations: { required: true }

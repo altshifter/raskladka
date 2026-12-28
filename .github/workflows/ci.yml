@@ -1,0 +1,42 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+env:
+  RUST: 1.100.1
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -t raskladka-dev docker
+      - run: sh docker/dev.sh cargo fmt --all --check
+      - run: sh docker/dev.sh cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: sh docker/dev.sh cargo test --locked --release --workspace
+      - run: sh docker/dev.sh sh -c 'cargo build --locked --release && bash tests/linux-e2e.sh'
+
+  # The end-to-end test of Windows needs a real desktop and is run by hand.
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The same toolchain as in the released program.
+          - { os: windows-latest, host: x86_64-pc-windows-gnu }
+          - { os: macos-latest, host: aarch64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          rustup toolchain install "$RUST-${{ matrix.host }}" --profile minimal --component clippy
+          rustup default "$RUST-${{ matrix.host }}"
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --release --workspace
+      - run: cargo build --locked --release -p raskladka
+      - run: test "$(target/release/raskladka fix 'ghbdtn? xt rfr')" = 'привет, че как'

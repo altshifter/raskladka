@@ -1,0 +1,25 @@
+# A tag such as v0.1.0 builds the archives and puts them into a DRAFT release:
+# nothing is public until the draft is checked and published by hand.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The tag matches the version
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - run: docker build -t raskladka-dev docker
+      - run: sh docker/dev.sh cargo test --locked --release --workspace
+      - run: sh docker/dev.sh sh docker/release.sh
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="${GITHUB_REF_NAME#v}" '/^## /{p = ($2 == v); next} p' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "Raskladka ${GITHUB_REF_NAME#v}" --notes-file notes.md \
+            dist/release/*.zip dist/release/*.tar.gz dist/release/SHA256SUMS

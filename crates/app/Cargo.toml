@@ -1,0 +1,23 @@
+[package]
+name = "raskladka"
+description = "Private offline keyboard layout, translit and look-alike corrector"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "raskladka_app"
+
+[[bin]]
+name = "raskladka"
+path = "src/main.rs"
+
+# Same program without a console window; only useful on Windows.
+[[bin]]
+name = "raskladka-tray"
+path = "src/bin/tray.rs"
+
+[dependencies]
+raskladka-core = { path = "../core" }
